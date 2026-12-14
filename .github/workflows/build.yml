@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -32,3 +35,11 @@ jobs:
         with:
           name: SoundBooster-Debug-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish APK to Releases
+        if: github.ref_name == github.event.repository.default_branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk SoundBooster.apk
+          gh release create "v1.0.${{ github.run_number }}" SoundBooster.apk --target "$GITHUB_SHA" --title "Sound Booster 1.0.${{ github.run_number }}" --notes "Android APK" --latest
